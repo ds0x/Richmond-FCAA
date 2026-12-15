@@ -1,0 +1,52 @@
+name: "Fleet read-only check"
+
+# Read-only inspection of the live Fleet instance (GET requests only).
+# Runs on demand, and on pull requests that touch this file.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/fleet-check.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  fleet-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FLEET_URL: ${{ secrets.FLEET_URL }}
+      FLEET_API_TOKEN: ${{ secrets.FLEET_API_TOKEN }}
+      FLEET_MCP_TOKEN: ${{ secrets.FLEET_MCP_TOKEN }}
+    steps:
+      - name: Inspect Fleet
+        run: |
+          set -uo pipefail
+          TOKEN="${FLEET_API_TOKEN:-${FLEET_MCP_TOKEN:-}}"
+          [ -n "${FLEET_URL:-}" ] || { echo "FLEET_URL secret is empty"; exit 1; }
+          [ -n "$TOKEN" ] || { echo "No FLEET_API_TOKEN or FLEET_MCP_TOKEN secret found"; exit 1; }
+          BASE="${FLEET_URL%/}/api/latest/fleet"
+
+          get() { # path -> prints the body; on a non-2xx response prints the status instead
+            local out code
+            out=$(curl -sS -m 90 -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" "$BASE$1") || { echo "curl failed for $1"; return; }
+            code=$(tail -n1 <<<"$out")
+            if [[ "$code" =~ ^2 ]]; then sed '$d' <<<"$out"; else echo "HTTP $code for $1"; sed '$d' <<<"$out" | head -c 500; fi
+          }
+
+          {
+            echo "## Fleet read-only check"
+            echo "### Version"
+            echo '```json'; get /version | head -c 2000; echo '```'
+            echo "### Authenticated user (/me)"
+            echo '```json'; get /me | jq 'if type=="object" and .user then {name:.user.name, email:.user.email, global_role:.user.global_role, api_only:.user.api_only} else . end' 2>/dev/null || get /me | head -c 500; echo '```'
+            echo "### Fleets"
+            echo '```json'; get /fleets | jq -r 'if type=="object" and .fleets then (.fleets[] | "\(.id)\t\(.name)\thosts=\(.host_count)") else . end' 2>/dev/null | head -50; echo '```'
+            echo "### Host counts"
+            echo '```json'; get /host_summary | head -c 2000; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
