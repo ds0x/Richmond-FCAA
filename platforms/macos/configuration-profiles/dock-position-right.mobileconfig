@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key><string>com.apple.dock</string>
+      <key>PayloadIdentifier</key><string>com.fleetdm.workstations.dock-position.dock</string>
+      <key>PayloadUUID</key><string>CF369EE2-CB96-4622-8BB8-5EAF015067C7</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>PayloadDisplayName</key><string>Dock position</string>
+      <key>orientation</key><string>right</string>
+      <key>position-immutable</key><true/>
+    </dict>
+  </array>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadIdentifier</key><string>com.fleetdm.workstations.dock-position</string>
+  <key>PayloadUUID</key><string>54DBFAF3-B388-4399-A741-248C38FF8516</string>
+  <key>PayloadVersion</key><integer>1</integer>
+  <key>PayloadDisplayName</key><string>Dock on right side of screen</string>
+  <key>PayloadDescription</key><string>Places the Dock on the right side of the screen and locks its position.</string>
+  <key>PayloadScope</key><string>System</string>
+  <key>PayloadRemovalDisallowed</key><true/>
+</dict>
+</plist>
