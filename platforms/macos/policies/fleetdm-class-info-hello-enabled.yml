@@ -3,5 +3,7 @@
   critical: false
   description: Checks that the "Hello" key in /Library/Preferences/com.fleetdm.class.info.plist is set to true. The policy fails if the file or key is missing, or if the value is anything other than true.
   resolution: |
-    An admin can fix this by running the "set-fleetdm-class-info-hello.sh" script on this Mac from Fleet (Host details > Scripts). No action is needed from you.
+    Fleet fixes this automatically by running the "set-fleetdm-class-info-hello.sh" script on this Mac. No action is needed from you.
   platform: darwin
+  run_script:
+    path: ../scripts/set-fleetdm-class-info-hello.sh
