@@ -1,0 +1,5 @@
+- name: Virtual macOS hosts
+  description: macOS hosts running as virtual machines (Apple Virtualization, VMware, Parallels, or any VM that reports kern.hv_vmm_present)
+  query: SELECT 1 FROM system_info WHERE hardware_model LIKE 'VirtualMac%' OR hardware_model LIKE 'VMware%' OR hardware_model LIKE 'Parallels%' UNION SELECT 1 FROM system_controls WHERE name = 'kern.hv_vmm_present' AND current_value = '1';
+  label_membership_type: dynamic
+  platform: darwin
